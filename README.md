@@ -9,11 +9,6 @@ Spring Boot 3.5 / Java 25 / Thymeleaf / Bootstrap 5 / Chart.js / MySQL.
 
 On first start, the app creates the eight employee accounts below if the users table is empty. No projects or tasks are seeded. Existing database records are not deleted or changed.
 
-| Role | Username | Password |
-|---|---|---|
-| Employee | Vijay, Ashwin, Aparna, Prerna, Shivansh, Manish, Bhavesh, Bhavika | emp123 |
-
-Set `INITIAL_USER_PASSWORD` to change the password used for newly seeded accounts.
 
 ## Railway deploy
 1. Push this folder to GitHub.
