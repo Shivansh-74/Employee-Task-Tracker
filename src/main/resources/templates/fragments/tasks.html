@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="table(tasks, showEmployee)" class="table-responsive">
+  <table class="table table-x align-middle">
+    <thead><tr>
+      <th>Task</th><th>Project</th><th th:if="${showEmployee}">Employee</th><th>Priority</th>
+      <th>Status</th><th>Due</th><th>Aging</th><th class="text-end">Actions</th>
+    </tr></thead>
+    <tbody>
+      <tr th:each="t : ${tasks}">
+        <td>
+          <a th:href="@{/tasks/{id}(id=${t.id})}" class="task-title" th:text="${t.title}">Task</a>
+          <div class="small text-muted" th:if="${t.selfCreated}"><i class="bi bi-person-plus"></i> self-added</div>
+          <div class="small text-warning" th:if="${t.status.name() == 'ON_HOLD'}"><i class="bi bi-pause-circle"></i> <span th:text="${t.holdReason}"></span></div>
+        </td>
+        <td><span class="chip" th:text="${t.project.code}">PRJ</span></td>
+        <td th:if="${showEmployee}">
+          <span class="avatar sm" th:text="${t.assignedTo != null ? t.assignedTo.initials : '?'}">AB</span>
+          <span th:text="${t.assignedTo != null ? t.assignedTo.fullName : '-'}">Name</span>
+        </td>
+        <td><span class="badge-prio" th:classappend="'prio-' + ${t.priority.name().toLowerCase()}" th:text="${t.priority.label}">High</span></td>
+        <td><span class="badge-st" th:classappend="'st-' + ${t.status.name().toLowerCase()}" th:text="${t.status.label}">Assigned</span></td>
+        <td th:classappend="${t.overdue} ? 'text-danger fw-semibold'" th:text="${t.dueDate != null ? #temporals.format(t.dueDate, 'dd MMM') : '—'}">-</td>
+        <td><span class="age" th:classappend="${t.agingClass}" th:text="${t.agingDays} + 'd'">0d</span></td>
+        <td class="text-end"><th:block th:replace="~{fragments/tasks :: actions(${t})}"></th:block></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="8" class="empty"><i class="bi bi-inbox fs-3 d-block"></i>No tasks found</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div th:fragment="actions(t)" class="act">
+  <th:block th:with="s=${t.status.name()}">
+    <form th:if="${s == 'ASSIGNED'}" th:action="@{/tasks/{id}/action(id=${t.id})}" method="post">
+      <input type="hidden" name="action" value="START"><button class="btn b-go"><i class="bi bi-play-fill"></i> Start</button></form>
+    <form th:if="${s == 'ASSIGNED' or s == 'IN_PROGRESS'}" th:action="@{/tasks/{id}/action(id=${t.id})}" method="post">
+      <input type="hidden" name="action" value="TASK_DONE"><button class="btn b-ok"><i class="bi bi-check2"></i> Task Done</button></form>
+    <form th:if="${s == 'TASK_DONE'}" th:action="@{/tasks/{id}/action(id=${t.id})}" method="post">
+      <input type="hidden" name="action" value="TESTING_DONE"><button class="btn b-ok"><i class="bi bi-bug"></i> Testing Done</button></form>
+    <form th:if="${s == 'TESTING_DONE'}" th:action="@{/tasks/{id}/action(id=${t.id})}" method="post">
+      <input type="hidden" name="action" value="COMMIT_DONE"><button class="btn b-ok"><i class="bi bi-git"></i> Commit Done</button></form>
+    <form th:if="${s == 'ON_HOLD'}" th:action="@{/tasks/{id}/action(id=${t.id})}" method="post">
+      <input type="hidden" name="action" value="RESUME"><button class="btn b-go"><i class="bi bi-play-circle"></i> Resume</button></form>
+    <button th:if="${s != 'ON_HOLD' and s != 'COMMIT_DONE'}" type="button" class="btn b-hold"
+            th:attr="data-task=${t.id},data-title=${t.title}" onclick="openHold(this)"><i class="bi bi-pause-fill"></i> Hold</button>
+    <span th:if="${s == 'COMMIT_DONE'}" class="text-success small fw-semibold"><i class="bi bi-patch-check-fill"></i> Completed</span>
+  </th:block>
+</div>
+
+</body>
+</html>

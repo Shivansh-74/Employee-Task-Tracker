@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('My Dashboard', ~{::content}, ~{::scripts})}">
+<body>
+<th:block th:fragment="content">
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic navy"><i class="bi bi-collection"></i></div><div><div class="v" th:text="${kpi.total()}">0</div><div class="l">My Tasks</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic"><i class="bi bi-hourglass-split"></i></div><div><div class="v" th:text="${kpi.pending()}">0</div><div class="l">Pending</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic green"><i class="bi bi-check2-circle"></i></div><div><div class="v" th:text="${kpi.completed()}">0</div><div class="l">Completed</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic amber"><i class="bi bi-pause-circle"></i></div><div><div class="v" th:text="${kpi.onHold()}">0</div><div class="l">On Hold</div></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-folder2-open text-primary"></i> My projects</h5>
+    <a th:href="@{/tasks/new}" class="btn btn-blue btn-sm"><i class="bi bi-plus-lg"></i> Add my task</a></div>
+  <div class="row g-3">
+    <th:block th:each="p : ${projectStats}">
+      <th:block th:replace="~{fragments/cards :: projectCard(${p}, @{/employee/dashboard(projectId=${p.id()})})}"></th:block>
+    </th:block>
+    <div class="col-12" th:if="${#lists.isEmpty(projectStats)}"><div class="card-x text-center text-muted">You are not added to any project yet. Ask your admin.</div></div>
+  </div>
+
+  <div class="row g-3 mt-2">
+    <div class="col-lg-4"><div class="card-x"><h6>My task status</h6><div class="sub">Where my tasks are</div><div class="chart-box sm"><canvas id="cStatus"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card-x"><h6>Project-wise tasks</h6><div class="sub">My tasks per project</div><div class="chart-box sm"><canvas id="cStack"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card-x"><h6>Open task aging</h6><div class="sub">How long pending work has been waiting</div><div class="chart-box sm"><canvas id="cAge"></canvas></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-list-check text-primary"></i> My tasks</h5></div>
+  <div class="mb-2">
+    <a th:href="@{/employee/dashboard}" class="pill" th:classappend="${selectedProject == null} ? 'on'">All projects</a>
+    <a th:each="p : ${myProjects}" th:href="@{/employee/dashboard(projectId=${p.id})}" class="pill"
+       th:classappend="${selectedProject != null and selectedProject == p.id} ? 'on'" th:text="${p.name}">Project</a>
+  </div>
+  <div class="card-x p-2"><th:block th:replace="~{fragments/tasks :: table(${tasks}, false)}"></th:block></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script th:inline="javascript">
+  const stats=/*[[${projectStats}]]*/[];
+  stats.forEach(s=>projectDoughnut('pc-'+s.id,s));
+  statusDoughnut('cStatus',/*[[${statusCounts}]]*/{},'Tasks');
+  projectStackedBar('cStack',stats);
+  mapBar('cAge',/*[[${agingCounts}]]*/{},AGE_COLORS,'Open tasks');
+</script>
+</th:block>
+</body>
+</html>

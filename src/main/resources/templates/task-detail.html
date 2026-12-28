@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Task Details', ~{::content}, ~{}) }">
+<body>
+<th:block th:fragment="content">
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card-x">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div><span class="chip" th:text="${task.project.name}">Project</span>
+          <h4 class="mt-2 mb-1" style="color:var(--b900);font-weight:700" th:text="${task.title}">Title</h4></div>
+        <div><span class="badge-st" th:classappend="'st-' + ${task.status.name().toLowerCase()}" th:text="${task.status.label}">Status</span></div>
+      </div>
+      <p class="text-muted" th:text="${task.description != null and !task.description.isBlank()} ? ${task.description} : 'No description'">Description</p>
+      <div class="alert alert-warning" th:if="${task.status.name() == 'ON_HOLD'}"><i class="bi bi-pause-circle"></i> On hold: <b th:text="${task.holdReason}"></b></div>
+      <div class="row g-3 small">
+        <div class="col-6"><div class="text-muted">Assigned to</div><b th:text="${task.assignedTo != null ? task.assignedTo.fullName : '-'}">-</b></div>
+        <div class="col-6"><div class="text-muted">Priority</div><span class="badge-prio" th:classappend="'prio-' + ${task.priority.name().toLowerCase()}" th:text="${task.priority.label}">High</span></div>
+        <div class="col-6"><div class="text-muted">Assigned on</div><b th:text="${#temporals.format(task.assignedAt, 'dd MMM yyyy, HH:mm')}">-</b></div>
+        <div class="col-6"><div class="text-muted">Due date</div><b th:classappend="${task.overdue} ? 'text-danger'" th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd MMM yyyy') : '—'}">-</b></div>
+        <div class="col-6"><div class="text-muted">Task done</div><b th:text="${task.taskDoneAt != null ? #temporals.format(task.taskDoneAt, 'dd MMM yyyy, HH:mm') : '—'}">-</b></div>
+        <div class="col-6"><div class="text-muted">Testing done</div><b th:text="${task.testingDoneAt != null ? #temporals.format(task.testingDoneAt, 'dd MMM yyyy, HH:mm') : '—'}">-</b></div>
+        <div class="col-6"><div class="text-muted">Commit done</div><b th:text="${task.commitDoneAt != null ? #temporals.format(task.commitDoneAt, 'dd MMM yyyy, HH:mm') : '—'}">-</b></div>
+        <div class="col-6"><div class="text-muted">Aging (hold excluded)</div><span class="age" th:classappend="${task.agingClass}" th:text="${task.agingDays} + ' days'">0</span></div>
+      </div>
+      <hr><th:block th:replace="~{fragments/tasks :: actions(${task})}"></th:block>
+    </div></div>
+    <div class="col-lg-5"><div class="card-x"><h6>Status history</h6><div class="sub">Every change is logged</div>
+      <div class="tl">
+        <div class="tl-item" th:each="h : ${history}">
+          <div class="fw-semibold" style="color:var(--b900)">
+            <span th:if="${h.oldStatus != null}" th:text="${h.oldStatus.label} + ' → '"></span><span th:text="${h.newStatus.label}"></span></div>
+          <div class="small text-muted"><span th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, HH:mm')}"></span> · <span th:text="${h.changedBy != null ? h.changedBy.fullName : 'System'}"></span></div>
+          <div class="small" th:if="${h.remark != null and !h.remark.isBlank()}" th:text="${h.remark}"></div>
+        </div>
+      </div></div></div>
+  </div>
+</th:block>
+</body>
+</html>

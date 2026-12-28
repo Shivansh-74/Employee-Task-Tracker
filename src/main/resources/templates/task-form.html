@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${admin} ? 'Assign Task' : 'Add My Task', ~{::content}, ~{::scripts})}">
+<body>
+<th:block th:fragment="content">
+  <div class="row justify-content-center"><div class="col-xl-8">
+    <div class="card-x">
+      <h6 th:text="${admin} ? 'Assign a task to an employee' : 'Add a task for yourself'">Task</h6>
+      <div class="sub" th:text="${admin} ? 'Pick the project first - only members of that project can be selected.' : 'You can add tasks only in projects you are a member of.'"></div>
+      <form th:action="@{/tasks}" method="post" class="row g-3">
+        <div class="col-12"><label class="form-label">Task title *</label><input name="title" class="form-control" maxlength="200" required placeholder="e.g. Fix invoice upload validation"></div>
+        <div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3" maxlength="2000"></textarea></div>
+        <div class="col-md-6"><label class="form-label">Project *</label>
+          <select name="projectId" id="projectSel" class="form-select" required>
+            <option value="" disabled th:selected="${preProject == null}">Select project</option>
+            <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name} + ' (' + ${p.code} + ')'" th:selected="${preProject != null and preProject == p.id}"></option>
+          </select></div>
+        <div class="col-md-6" th:if="${admin}"><label class="form-label">Assign to *</label>
+          <select name="assignedToId" id="userSel" class="form-select" required><option value="" disabled selected>Select project first</option></select></div>
+        <div class="col-md-6"><label class="form-label">Priority *</label>
+          <select name="priority" class="form-select" required>
+            <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.label}" th:selected="${p.name() == 'MEDIUM'}"></option></select></div>
+        <div class="col-md-6"><label class="form-label">Due date</label><input type="date" name="dueDate" class="form-control"></div>
+        <div class="col-12 d-flex gap-2 justify-content-end mt-4">
+          <a th:href="${admin} ? @{/admin/dashboard} : @{/employee/dashboard}" class="btn btn-ghost">Cancel</a>
+          <button class="btn btn-blue"><i class="bi bi-send"></i> <span th:text="${admin} ? 'Assign task' : 'Add task'">Save</span></button>
+        </div>
+      </form>
+    </div>
+  </div></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script th:inline="javascript">
+  const members=/*[[${membersJson}]]*/{};
+  const projSel=document.getElementById('projectSel'), userSel=document.getElementById('userSel');
+  function fillUsers(){
+    if(!userSel)return;
+    const list=members[projSel.value]||[];
+    userSel.innerHTML='';
+    if(!list.length){userSel.innerHTML='<option value="" disabled selected>No members in this project</option>';return;}
+    userSel.innerHTML='<option value="" disabled selected>Select employee</option>';
+    list.forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.name;userSel.appendChild(o);});
+  }
+  projSel.addEventListener('change',fillUsers);
+  if(projSel.value)fillUsers();
+</script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${project.name}, ~{::content}, ~{::scripts})}">
+<body>
+<th:block th:fragment="content">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div><a th:href="@{/admin/projects}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> All projects</a>
+      <span class="proj-code ms-2" th:text="${project.code}">CODE</span>
+      <div class="text-muted small mt-1" th:text="${project.description}"></div></div>
+    <a th:href="@{/tasks/new(projectId=${project.id})}" class="btn btn-blue"><i class="bi bi-plus-lg"></i> Assign task in this project</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic navy"><i class="bi bi-collection"></i></div><div><div class="v" th:text="${pstat.total()}">0</div><div class="l">Total</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic"><i class="bi bi-hourglass-split"></i></div><div><div class="v" th:text="${pstat.pending()}">0</div><div class="l">Pending</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic amber"><i class="bi bi-pause-circle"></i></div><div><div class="v" th:text="${pstat.onHold()}">0</div><div class="l">On Hold</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic green"><i class="bi bi-check2-circle"></i></div><div><div class="v"><span th:text="${pstat.completion()}">0</span>%</div><div class="l">Completed</div></div></div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-4"><div class="card-x"><h6>Status mix</h6><div class="sub">Tasks by current status</div><div class="chart-box"><canvas id="cStatus"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card-x"><h6>Employee-wise work</h6><div class="sub">Who is carrying what in this project</div><div class="chart-box"><canvas id="cEmp"></canvas></div></div></div>
+    <div class="col-lg-3"><div class="card-x"><h6>Priority</h6><div class="sub">Tasks by priority</div><div class="chart-box"><canvas id="cPrio"></canvas></div></div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-4">
+      <div class="card-x"><h6>Team members</h6><div class="sub">Only members can be assigned tasks</div>
+        <div th:each="u : ${members}" class="d-flex align-items-center justify-content-between py-2 border-bottom">
+          <div><span class="avatar sm" th:text="${u.initials}">AB</span><span th:text="${u.fullName}">Name</span></div>
+          <form th:action="@{/admin/projects/{id}/members/{uid}/remove(id=${project.id},uid=${u.id})}" method="post">
+            <button class="btn btn-sm text-danger" title="Remove"><i class="bi bi-x-circle"></i></button></form>
+        </div>
+        <div th:if="${#lists.isEmpty(members)}" class="text-muted small py-2">No members yet</div>
+        <form th:if="${!#lists.isEmpty(others)}" class="d-flex gap-2 mt-3" th:action="@{/admin/projects/{id}/members(id=${project.id})}" method="post">
+          <select name="userId" class="form-select form-select-sm" required>
+            <option value="" disabled selected>Add employee…</option>
+            <option th:each="u : ${others}" th:value="${u.id}" th:text="${u.fullName}"></option>
+          </select>
+          <button class="btn btn-blue btn-sm"><i class="bi bi-plus-lg"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-8"><div class="card-x"><h6>Task aging (open tasks)</h6><div class="sub">Older tasks need attention</div><div class="chart-box sm"><canvas id="cAge"></canvas></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-list-check text-primary"></i> Project tasks</h5></div>
+  <div class="card-x p-2"><th:block th:replace="~{fragments/tasks :: table(${tasks}, true)}"></th:block></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script th:inline="javascript">
+  const s=/*[[${pstat}]]*/{};
+  statusDoughnut('cStatus',{'Assigned':s.assigned,'In Progress':s.inProgress,'Task Done':s.taskDone,'Testing Done':s.testingDone,'Commit Done':s.commitDone,'On Hold':s.onHold},'Tasks');
+  workloadBar('cEmp',/*[[${empStats}]]*/[]);
+  mapDoughnut('cPrio',/*[[${priorityCounts}]]*/{},PRIO_COLORS,'Tasks');
+  mapBar('cAge',/*[[${agingCounts}]]*/{},AGE_COLORS,'Open tasks');
+</script>
+</th:block>
+</body>
+</html>

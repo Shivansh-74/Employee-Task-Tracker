@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Date-wise & Aging Report', ~{::content}, ~{}) }">
+<body>
+<th:block th:fragment="content">
+  <form class="filter-bar row g-2 align-items-end" method="get" th:action="@{/admin/reports/datewise}">
+    <div class="col-md-2"><label class="form-label">Assigned from</label><input type="date" name="from" class="form-control" th:value="${from}"></div>
+    <div class="col-md-2"><label class="form-label">Assigned to</label><input type="date" name="to" class="form-control" th:value="${to}"></div>
+    <div class="col-md-2"><label class="form-label">Project</label><select name="projectId" class="form-select"><option value="">All</option>
+      <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}" th:selected="${projectId != null and projectId == p.id}"></option></select></div>
+    <div class="col-md-2"><label class="form-label">Employee</label><select name="userId" class="form-select"><option value="">All</option>
+      <option th:each="u : ${employees}" th:value="${u.id}" th:text="${u.fullName}" th:selected="${userId != null and userId == u.id}"></option></select></div>
+    <div class="col-md-2"><label class="form-label">Status</label><select name="status" class="form-select"><option value="">All</option>
+      <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${status == s}"></option></select></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-blue flex-fill">Apply</button><a th:href="@{/admin/reports/datewise}" class="btn btn-ghost">Reset</a></div>
+  </form>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="d-flex gap-3 flex-wrap">
+      <span class="chip fs-6"><b th:text="${#lists.size(tasks)}">0</b> tasks</span>
+      <span class="chip fs-6">Avg aging <b th:text="${avgAging}">0</b> days</span>
+      <span class="chip fs-6 text-danger"><b th:text="${overdueCount}">0</b> overdue</span>
+    </div>
+    <a class="btn btn-blue" th:href="@{/admin/reports/datewise/export(from=${from},to=${to},projectId=${projectId},userId=${userId},status=${status})}">
+      <i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+  </div>
+
+  <div class="card-x p-2"><div class="table-responsive"><table class="table table-x align-middle">
+    <thead><tr><th>#</th><th>Task</th><th>Project</th><th>Employee</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Due</th>
+      <th>Task done</th><th>Testing done</th><th>Commit done</th><th>Aging</th></tr></thead>
+    <tbody>
+      <tr th:each="t, i : ${tasks}">
+        <td th:text="${i.count}">1</td>
+        <td><a th:href="@{/tasks/{id}(id=${t.id})}" class="task-title" th:text="${t.title}">Task</a></td>
+        <td><span class="chip" th:text="${t.project.code}">PRJ</span></td>
+        <td th:text="${t.assignedTo != null ? t.assignedTo.fullName : '-'}">Name</td>
+        <td><span class="badge-prio" th:classappend="'prio-' + ${t.priority.name().toLowerCase()}" th:text="${t.priority.label}">High</span></td>
+        <td><span class="badge-st" th:classappend="'st-' + ${t.status.name().toLowerCase()}" th:text="${t.status.label}">Assigned</span></td>
+        <td class="text-nowrap" th:text="${#temporals.format(t.assignedAt, 'dd MMM yy')}">-</td>
+        <td class="text-nowrap" th:classappend="${t.overdue} ? 'text-danger fw-semibold'" th:text="${t.dueDate != null ? #temporals.format(t.dueDate, 'dd MMM yy') : '—'}">-</td>
+        <td class="text-nowrap" th:text="${t.taskDoneAt != null ? #temporals.format(t.taskDoneAt, 'dd MMM yy') : '—'}">-</td>
+        <td class="text-nowrap" th:text="${t.testingDoneAt != null ? #temporals.format(t.testingDoneAt, 'dd MMM yy') : '—'}">-</td>
+        <td class="text-nowrap" th:text="${t.commitDoneAt != null ? #temporals.format(t.commitDoneAt, 'dd MMM yy') : '—'}">-</td>
+        <td class="text-nowrap"><span class="age" th:classappend="${t.agingClass}" th:text="${t.agingDays} + 'd'">0d</span>
+          <small class="text-muted" th:text="${t.agingBucket}"></small></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="12" class="empty">No tasks match these filters</td></tr>
+    </tbody></table></div></div>
+</th:block>
+</body>
+</html>

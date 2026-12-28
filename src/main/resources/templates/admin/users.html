@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Users', ~{::content}, ~{}) }">
+<body>
+<th:block th:fragment="content">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Only admins can create users. Employees cannot self-register.</p>
+    <button class="btn btn-blue" data-bs-toggle="modal" data-bs-target="#userModal"><i class="bi bi-person-plus"></i> New user</button>
+  </div>
+  <div class="card-x p-2"><div class="table-responsive"><table class="table table-x align-middle">
+    <thead><tr><th>User</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+      <tr th:each="u : ${userList}">
+        <td><span class="avatar sm" th:text="${u.initials}">AB</span><b th:text="${u.fullName}">Name</b></td>
+        <td th:text="${u.username}">user</td><td th:text="${u.email}">mail</td>
+        <td><span class="chip" th:text="${u.role.name()}">ROLE</span></td>
+        <td><span class="badge-st" th:classappend="${u.active} ? 'st-commit_done' : 'st-on_hold'" th:text="${u.active} ? 'Active' : 'Inactive'">Active</span></td>
+        <td class="text-end"><form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+          <button class="btn btn-ghost btn-sm" th:text="${u.active} ? 'Deactivate' : 'Activate'">Toggle</button></form></td>
+      </tr>
+    </tbody></table></div></div>
+
+  <div class="modal fade" id="userModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form th:action="@{/admin/users}" method="post">
+      <div class="modal-header"><h5 class="modal-title">Create user</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Full name *</label><input name="fullName" class="form-control" required></div>
+        <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Username *</label><input name="username" class="form-control" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Password * (min 6)</label><input type="password" name="password" class="form-control" minlength="6" required></div></div>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control"></div>
+        <div><label class="form-label">Role</label><select name="role" class="form-select"><option value="EMPLOYEE">Employee</option><option value="ADMIN">Admin</option></select></div>
+      </div>
+      <div class="modal-footer border-0"><button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn btn-blue">Create</button></div>
+    </form></div></div></div>
+</th:block>
+</body>
+</html>

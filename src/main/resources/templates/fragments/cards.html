@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="projectCard(p, link)" class="col-12 col-md-6 col-xl-4">
+  <div class="proj-card">
+    <div class="proj-top">
+      <div><span class="proj-code" th:text="${p.code()}">CODE</span><h5 th:text="${p.name()}">Project</h5></div>
+      <a th:href="${link}" class="btn-icon"><i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    <div class="proj-body">
+      <div class="proj-chart"><canvas th:id="'pc-' + ${p.id()}"></canvas></div>
+      <ul class="proj-legend">
+        <li><span><span class="dot" style="background:#0a2a6b"></span>Total</span><b th:text="${p.total()}">0</b></li>
+        <li><span><span class="dot" style="background:#3b82f6"></span>Pending</span><b th:text="${p.pending()}">0</b></li>
+        <li><span><span class="dot" style="background:#f59e0b"></span>On Hold</span><b th:text="${p.onHold()}">0</b></li>
+        <li><span><span class="dot" style="background:#10b981"></span>Completed</span><b th:text="${p.commitDone()}">0</b></li>
+      </ul>
+    </div>
+    <div class="prog progress"><div class="progress-bar" th:style="'width:' + ${p.completion()} + '%'"></div></div>
+    <small class="text-muted"><span th:text="${p.completion()}">0</span>% complete</small>
+  </div>
+</div>
+</body>
+</html>

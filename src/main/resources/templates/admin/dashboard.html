@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Admin Dashboard', ~{::content}, ~{::scripts})}">
+<body>
+<th:block th:fragment="content">
+  <div class="row g-3">
+    <div class="col-6 col-lg"><div class="kpi"><div class="ic navy"><i class="bi bi-collection"></i></div><div><div class="v" th:text="${kpi.total()}">0</div><div class="l">Total Tasks</div></div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="ic"><i class="bi bi-hourglass-split"></i></div><div><div class="v" th:text="${kpi.pending()}">0</div><div class="l">Pending</div></div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="ic green"><i class="bi bi-check2-circle"></i></div><div><div class="v" th:text="${kpi.completed()}">0</div><div class="l">Completed</div></div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="ic amber"><i class="bi bi-pause-circle"></i></div><div><div class="v" th:text="${kpi.onHold()}">0</div><div class="l">On Hold</div></div></div></div>
+    <div class="col-12 col-lg"><div class="kpi"><div class="ic red"><i class="bi bi-alarm"></i></div><div><div class="v" th:text="${kpi.overdue()}">0</div><div class="l">Overdue</div></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-folder2-open text-primary"></i> Projects</h5>
+    <a th:href="@{/admin/projects}" class="btn btn-ghost btn-sm">Manage projects</a></div>
+  <div class="row g-3">
+    <th:block th:each="p : ${projectStats}">
+      <th:block th:replace="~{fragments/cards :: projectCard(${p}, @{/admin/projects/{id}(id=${p.id()})})}"></th:block>
+    </th:block>
+    <div class="col-12" th:if="${#lists.isEmpty(projectStats)}"><div class="card-x text-center text-muted">No projects yet. Create one from the Projects page.</div></div>
+  </div>
+
+  <div class="row g-3 mt-2">
+    <div class="col-lg-8"><div class="card-x"><h6>Project-wise task status</h6><div class="sub">Every bar is a project, split by where its tasks are right now</div>
+      <div class="chart-box"><canvas id="cStack"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card-x"><h6>Priority split</h6><div class="sub">All tasks by priority</div>
+      <div class="chart-box"><canvas id="cPrio"></canvas></div></div></div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7"><div class="card-x"><h6>Team workload</h6><div class="sub">Pending, on-hold and completed per employee</div>
+      <div class="chart-box sm"><canvas id="cWork"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card-x"><h6>Open task aging</h6><div class="sub">How old are the tasks still open</div>
+      <div class="chart-box sm"><canvas id="cAge"></canvas></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-clock-history text-primary"></i> Recently assigned</h5>
+    <a th:href="@{/tasks/new}" class="btn btn-blue btn-sm"><i class="bi bi-plus-lg"></i> Assign task</a></div>
+  <div class="card-x p-2"><th:block th:replace="~{fragments/tasks :: table(${recent}, true)}"></th:block></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script th:inline="javascript">
+  const stats=/*[[${projectStats}]]*/[];
+  stats.forEach(s=>projectDoughnut('pc-'+s.id,s));
+  projectStackedBar('cStack',stats);
+  mapDoughnut('cPrio',/*[[${priorityCounts}]]*/{},PRIO_COLORS,'Tasks');
+  workloadBar('cWork',/*[[${workload}]]*/[]);
+  mapBar('cAge',/*[[${agingCounts}]]*/{},AGE_COLORS,'Open tasks');
+</script>
+</th:block>
+</body>
+</html>

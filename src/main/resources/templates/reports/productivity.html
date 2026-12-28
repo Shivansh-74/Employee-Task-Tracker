@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Productivity Report', ~{::content}, ~{::scripts})}">
+<body>
+<th:block th:fragment="content">
+  <form class="filter-bar row g-2 align-items-end" method="get" th:action="@{/admin/reports/productivity}">
+    <div class="col-md-5"><label class="form-label">Project</label><select name="projectId" class="form-select" onchange="this.form.submit()">
+      <option value="">All projects (common report)</option>
+      <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}" th:selected="${projectId != null and projectId == p.id}"></option></select></div>
+    <div class="col-md-2"><a th:href="@{/admin/reports/productivity}" class="btn btn-ghost w-100">Reset</a></div>
+  </form>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic navy"><i class="bi bi-collection"></i></div><div><div class="v" th:text="${kpi.total()}">0</div><div class="l">Total tasks</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic green"><i class="bi bi-check2-circle"></i></div><div><div class="v" th:text="${kpi.completed()}">0</div><div class="l">Completed</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic"><i class="bi bi-hourglass-split"></i></div><div><div class="v" th:text="${kpi.pending()}">0</div><div class="l">Pending</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="ic red"><i class="bi bi-alarm"></i></div><div><div class="v" th:text="${kpi.overdue()}">0</div><div class="l">Overdue</div></div></div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7"><div class="card-x"><h6>Employee workload &amp; output</h6><div class="sub">Pending, on hold and completed per employee</div><div class="chart-box"><canvas id="cWork"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card-x"><h6>On-time vs delayed</h6><div class="sub">Completed on time vs late / overdue</div><div class="chart-box"><canvas id="cTime"></canvas></div></div></div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-lg-6"><div class="card-x"><h6>Productivity score</h6><div class="sub">60% completion rate + 40% on-time rate</div><div class="chart-box sm"><canvas id="cScore"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card-x"><h6>Project-wise completion</h6><div class="sub">Commit Done share per project</div><div class="chart-box sm"><canvas id="cComp"></canvas></div></div></div>
+  </div>
+
+  <div class="section-title"><h5><i class="bi bi-table text-primary"></i> Employee productivity</h5></div>
+  <div class="card-x p-2"><div class="table-responsive"><table class="table table-x align-middle">
+    <thead><tr><th>Employee</th><th>Assigned</th><th>Completed</th><th>Pending</th><th>On hold</th><th>Completion</th><th>Avg days</th><th>On time</th><th>Delayed</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr th:each="e : ${empStats}">
+        <td><b th:text="${e.name()}">Name</b></td><td th:text="${e.assigned()}">0</td>
+        <td class="text-success fw-semibold" th:text="${e.completed()}">0</td><td th:text="${e.pending()}">0</td><td th:text="${e.onHold()}">0</td>
+        <td><div class="d-flex align-items-center gap-2"><div class="score flex-fill"><div th:style="'width:' + ${e.completionPct()} + '%'"></div></div><small th:text="${e.completionPct()} + '%'">0%</small></div></td>
+        <td th:text="${e.avgDays()}">0</td><td th:text="${e.onTime()}">0</td>
+        <td class="text-danger fw-semibold" th:text="${e.delayed()}">0</td>
+        <td><span class="chip" th:text="${e.score()}">0</span></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(empStats)}"><td colspan="10" class="empty">No employees yet</td></tr>
+    </tbody></table></div></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script th:inline="javascript">
+  const emp=/*[[${empStats}]]*/[];
+  workloadBar('cWork',emp);
+  scoreBars('cScore',emp);
+  completionBars('cComp',/*[[${projectStats}]]*/[]);
+  mapDoughnut('cTime',{'On time':/*[[${onTime}]]*/0,'Delayed / overdue':/*[[${delayed}]]*/0},['#10b981','#e11d48'],'Tasks');
+</script>
+</th:block>
+</body>
+</html>
